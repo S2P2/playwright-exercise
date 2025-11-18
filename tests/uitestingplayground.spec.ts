@@ -273,3 +273,8 @@ test.describe('mouse over', () => {
     await expect(page.locator('#clickButtonCount')).toContainText('2');
   });
 });
+
+test('nbsp', async ({ page }) => {
+  await page.goto('http://uitestingplayground.com/nbsp');
+  await page.getByRole('button', { name: 'My Button' }).click(); //playwright codegen automatically detect this character ` `
+});
