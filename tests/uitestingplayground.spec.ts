@@ -276,5 +276,15 @@ test.describe('mouse over', () => {
 
 test('nbsp', async ({ page }) => {
   await page.goto('http://uitestingplayground.com/nbsp');
-  await page.getByRole('button', { name: 'My Button' }).click(); //playwright codegen automatically detect this character ` `
+  await page.getByRole('button', { name: 'My Button' }).click(); // playwright codegen automatically detect this character ` `
+});
+
+test('overlapped', async ({ page }) => {
+  await page.goto('http://uitestingplayground.com/overlapped');
+  await page.getByRole('textbox', { name: 'Id' }).click();
+  await page.getByRole('textbox', { name: 'Id' }).fill('enter some id');
+  await page.getByRole('textbox', { name: 'Name' }).click(); // playwright automatically scroll element before clicking https://playwright.dev/docs/input#mouse-click
+  await page.getByRole('textbox', { name: 'Name' }).fill('enter some name');
+  await expect(page.getByRole('textbox', { name: 'Id' })).toHaveValue('enter some id');
+  await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('enter some name');
 });
