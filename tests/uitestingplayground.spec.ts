@@ -206,3 +206,29 @@ test('progress bar - wait attribute', async ({ page }) => {
   // This value might need adjustment based on the progress bar's update speed.
   expect(finalValue).toBeLessThan(80);
 });
+
+test('visibility', async ({ page }) => {
+  await page.goto('http://uitestingplayground.com/visibility');
+  await expect(page.getByRole('button', { name: 'Hide' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Removed' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Zero Width' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Overlapped' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Opacity' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Visibility Hidden' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Display None' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Offscreen' })).toBeVisible();
+  await page.getByRole('button', { name: 'Hide' }).click();
+  await expect(page.getByRole('button', { name: 'Removed' })).not.toBeVisible();
+  await expect(page.getByRole('button', { name: 'Zero Width' })).not.toBeVisible();
+  await expect.soft(page.getByRole('button', { name: 'Overlapped' })).not.toBeVisible({timeout: 100}); // overlapped still be visible to Playwright
+  await expect.soft(page.getByRole('button', { name: 'Opacity' })).not.toBeVisible({timeout: 100}); // opacity:0 element still be visible to Playwright (in case of assistive technology tools like a screen reader.) https://github.com/microsoft/playwright/issues/28954
+  await expect(page.getByRole('button', { name: 'Visibility Hidden' })).not.toBeVisible();
+  await expect(page.getByRole('button', { name: 'Display None' })).not.toBeVisible();
+  await expect.soft(page.getByRole('button', { name: 'Offscreen' })).not.toBeVisible({timeout: 100}); // offscreen may still be visible to Playwright
+
+  await expect.soft(page.getByRole('button', { name: 'Overlapped' })).not.toBeInViewport({ratio: 0.05, timeout: 100}); // this won't work because the viewport ratio returned 1.0 even the element is overlapped.
+  expect(async () => {
+    await page.getByRole('button', { name: 'Overlapped' }).click({ trial: true });
+  }).not.toPass();
+  await expect(page.getByRole('button', { name: 'Offscreen' })).not.toBeInViewport(); // https://playwright.dev/docs/api/class-locatorassertions#locator-assertions-to-be-in-viewport
+});
