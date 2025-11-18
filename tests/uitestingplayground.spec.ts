@@ -288,3 +288,15 @@ test('overlapped', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: 'Id' })).toHaveValue('enter some id');
   await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('enter some name');
 });
+
+// TODO: Clipboard access
+test.skip('shadow dom', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+
+  await page.goto('http://uitestingplayground.com/shadowdom');
+  await page.getByRole('button', { name: '' }).click();
+
+  const clipboardContent = await page.evaluate("navigator.clipboard.readText()");
+
+  await expect(page.locator('#editField')).toHaveValue(clipboardContent);
+});
