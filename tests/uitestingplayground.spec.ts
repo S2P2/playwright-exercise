@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test';
 
+// site: http://uitestingplayground.com/
+// github: https://github.com/Inflectra/ui-test-automation-playground
+
 test('dynamic id', async ({ page }) => {
   await page.goto('http://uitestingplayground.com/dynamicid');
   await page.getByRole('button', { name: 'Button with Dynamic ID' }).click(); // id not used
