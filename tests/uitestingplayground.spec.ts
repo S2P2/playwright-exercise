@@ -61,69 +61,34 @@ test('scrollbars', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Hiding Button' })).toBeVisible(); // TODO: test for not visible before scroll??
 });
 
-// A reusable function to find the target cell based on row content and column header.
-/**
- * Locates a specific cell in an ARIA-based table (div role="table").
- * * @param {import('@playwright/test').Locator} tableLocator - The locator for the table element (div[role="table"]).
- * @param {string} rowValue - The text value to match in the first column (e.g., 'Chrome').
- * @param {string} columnName - The text of the column header (e.g., 'CPU').
- * @returns {Promise<import('@playwright/test').Locator>} The locator for the target cell.
- */
-async function getTableElementByHeaders(tableLocator, rowValue, columnName) {
-    // Select all potential header elements (role="columnheader") in the header row
-    // Assuming the header is the first row, or explicitly has role="rowgroup"
-    const headerElements = tableLocator.locator('div[role="columnheader"]'); 
-    
-    // 1. Find the index of the column header matching the columnName
-    const targetHeader = headerElements.filter({ hasText: columnName }).first();
-    const allHeaders = await headerElements.all();
-    
-    // +1 because :nth-child() is 1-based, and indexOf() is 0-based
-    const columnIndex = allHeaders.indexOf(targetHeader) + 1; 
+test('dynamictable', async ({ page }) => {
+    await page.goto('http://uitestingplayground.com/dynamictable');
+    // Configurable values so header/row can be changed easily
+    const HEADER_NAME = 'CPU';
+    const ROW_TEXT = 'Chrome';
 
-    if (columnIndex === 0) {
-        throw new Error(`Could not find column with header text: ${columnName}`);
+    // Helper: find cell text by header name and row text
+    async function getCellTextByHeaderAndRow(page: any, headerName: string, rowText: string) {
+      const headers = page.locator('[role="columnheader"]');
+      const headerTexts = await headers.allTextContents();
+      const headerIndex = headerTexts.indexOf(headerName);
+      expect(headerIndex).not.toBe(-1); // Ensure the header was found
+
+      const row = page.locator('[role="row"]:has-text("' + rowText + '")');
+      // Use nth(headerIndex) on cells to pick the right column
+      const cell = row.locator('[role="cell"]').nth(headerIndex);
+      return (await cell.textContent())?.trim();
     }
 
-    // 2. Construct the final locator
-    
-    // a) Find the specific row (div[role="row"]) using the rowValue.
-    // We target the row that has a cell (div[role="cell"]) in the first position 
-    // (:nth-child(1)) that contains the rowValue ('Chrome').
-    const targetRow = tableLocator.locator(`div[role="row"]:has(div[role="cell"]:nth-child(1):has-text("${rowValue}"))`);
+    // Use helper to get actual value from table
+    const chromeCpuUsage = await getCellTextByHeaderAndRow(page, HEADER_NAME, ROW_TEXT);
 
-    // b) Within that row, find the cell (div[role="cell"]) at the dynamically determined index.
-    const targetCell = targetRow.locator(`div[role="cell"]:nth-child(${columnIndex})`);
+    // Get expected value from paragraph and normalize
+    const expectedCpuElement = page.locator('p.bg-warning');
+    const expectedCpuText = await expectedCpuElement.textContent();
+    const expectedCpuValue = expectedCpuText?.split(':').slice(1).join(':').trim(); // robust split if ':' appears elsewhere
 
-    return targetCell;
-}
-
-//FIX: broken test
-test('dynamictable', async ({ page }) => {
-  await page.goto('http://uitestingplayground.com/dynamictable');
-  // Define the configurable values
-  // Use the role selector for the table container
-  const TABLE_LOCATOR = page.locator('div[role="table"]'); 
-  const TARGET_ROW_VALUE = 'Chrome';
-  const TARGET_COLUMN_NAME = 'CPU';
-
-  // Assume you navigate to the page containing the table first
-  // await page.goto('YOUR_ARIA_TABLE_PAGE_URL');
-  
-  // 1. Get the locator for the entire table (already done above)
-  
-  // 2. Use the helper function to find the specific cell
-  const cpuCellLocator = await getTableElementByHeaders(
-      TABLE_LOCATOR,
-      TARGET_ROW_VALUE,
-      TARGET_COLUMN_NAME
-  );
-
-  // 3. Assert or log the result
-  await expect(cpuCellLocator).toBeVisible();
-
-  const cpuValue = await cpuCellLocator.textContent();
-  console.log(cpuValue);
-  // await expect(page.locator('section')).toContainText('Chrome CPU: 7.4%');
-
+    console.log(`Expected Chrome CPU Value: ${expectedCpuValue}`);
+    console.log(`Chrome CPU Usage from Table: ${chromeCpuUsage}`);
+    expect(chromeCpuUsage).toBe(expectedCpuValue);
 });
