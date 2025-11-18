@@ -257,3 +257,19 @@ test.describe('sample app', () => {
     await expect(page.getByText('Invalid username/password')).toBeVisible();
   });
 });
+
+test.describe('mouse over', () => {
+  test('Click me (normal)', async ({ page }) => {
+    await page.goto('http://uitestingplayground.com/mouseover');
+    await page.getByText('Click me').click();
+    await page.getByText('Click me').click();
+    await expect(page.locator('#clickCount')).toContainText('2');
+  });
+
+  test('Link Button (change when hover)', async ({ page }) => {
+    await page.goto('http://uitestingplayground.com/mouseover');
+    await page.getByText('Link Button').click();
+    await page.getByText('Link Button').click();
+    await expect(page.locator('#clickButtonCount')).toContainText('2');
+  });
+});
