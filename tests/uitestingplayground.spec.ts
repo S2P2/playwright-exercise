@@ -342,3 +342,12 @@ test('animation', async ({ page }) => {
   await page.getByRole('button', { name: 'Moving Target' }).click(); // playwright automatically wait for the element to be stable before clicking
   await expect(page.locator('#opstatus')).toContainText('Moving Target clicked. It\'s class name is \'btn btn-primary\'');
 });
+
+test('disabled input', async ({ page }) => {
+  await page.goto('http://uitestingplayground.com/disabledinput');
+  await page.getByRole('button', { name: 'Enable Edit Field with 5' }).click();
+  await page.getByRole('textbox', { name: 'Edit Field' }).click();
+  await page.getByRole('textbox', { name: 'Edit Field' }).fill('now changed');
+  await page.getByRole('textbox', { name: 'Edit Field' }).press('Enter');
+  await expect(page.locator('#opstatus')).toContainText('Value changed to: now changed');
+});
