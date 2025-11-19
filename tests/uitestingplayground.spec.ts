@@ -351,3 +351,7 @@ test('disabled input', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Edit Field' }).press('Enter');
   await expect(page.locator('#opstatus')).toContainText('Value changed to: now changed');
 });
+
+test.fixme('auto wait', async ({ page }) => {
+  // TODO: add each test for element type to verify Playwright auto-wait behavior
+);
