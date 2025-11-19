@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import * as path from 'path';
 
 // site: http://uitestingplayground.com/
 // github: https://github.com/Inflectra/ui-test-automation-playground
@@ -323,4 +324,21 @@ test('alerts', async ({ page }) => {
     console.log(`Dialog message: ${dialog.message()}`);
     dialog.accept().catch(() => {});
   });
+});
+
+// TODO: add drag and drop test?
+test('file upload', async ({ page }) => {
+  await page.goto('http://uitestingplayground.com/upload');
+  const frame = await page.locator('iframe').contentFrame();
+  if (!frame) throw new Error('upload iframe not found');
+  const fileInput = frame.locator('input[type="file"]');
+  await fileInput.setInputFiles(path.join(process.cwd(), 'tests', 'test.txt'));
+  await expect(frame.getByText('test.txt')).toBeVisible();
+});
+
+test('animation', async ({ page }) => {
+  await page.goto('http://uitestingplayground.com/animation');
+  await page.getByRole('button', { name: 'Start Animation' }).click();
+  await page.getByRole('button', { name: 'Moving Target' }).click(); // playwright automatically wait for the element to be stable before clicking
+  await expect(page.locator('#opstatus')).toContainText('Moving Target clicked. It\'s class name is \'btn btn-primary\'');
 });
