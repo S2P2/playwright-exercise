@@ -183,7 +183,7 @@ test('progress bar - wait attribute', async ({ page }) => {
   }, {
     // Probe, wait 1s, probe, wait 2s, probe, wait 10s, probe, wait 10s, probe
     // ... Defaults to [100, 250, 500, 1000]. more on https://playwright.dev/docs/test-assertions#expectpoll
-    intervals: [500], // check more frequently if needed
+    intervals: [100], // check more frequently if needed
     // You can set a custom timeout here (e.g., 30 seconds)
     timeout: 30000,
     // You can set a custom message if it fails
@@ -291,7 +291,7 @@ test('overlapped', async ({ page }) => {
 });
 
 // TODO: Clipboard access
-test.skip('shadow dom', async ({ page, context }) => {
+test.fixme('shadow dom', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 
   await page.goto('http://uitestingplayground.com/shadowdom');
