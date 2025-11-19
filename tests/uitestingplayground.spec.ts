@@ -354,4 +354,4 @@ test('disabled input', async ({ page }) => {
 
 test.fixme('auto wait', async ({ page }) => {
   // TODO: add each test for element type to verify Playwright auto-wait behavior
-);
+});
