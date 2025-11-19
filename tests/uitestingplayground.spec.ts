@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import * as path from 'path';
 
 // site: http://uitestingplayground.com/
 // github: https://github.com/Inflectra/ui-test-automation-playground
@@ -182,7 +183,7 @@ test('progress bar - wait attribute', async ({ page }) => {
   }, {
     // Probe, wait 1s, probe, wait 2s, probe, wait 10s, probe, wait 10s, probe
     // ... Defaults to [100, 250, 500, 1000]. more on https://playwright.dev/docs/test-assertions#expectpoll
-    intervals: [500], // check more frequently if needed
+    intervals: [100], // check more frequently if needed
     // You can set a custom timeout here (e.g., 30 seconds)
     timeout: 30000,
     // You can set a custom message if it fails
@@ -290,7 +291,7 @@ test('overlapped', async ({ page }) => {
 });
 
 // TODO: Clipboard access
-test.skip('shadow dom', async ({ page, context }) => {
+test.fixme('shadow dom', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 
   await page.goto('http://uitestingplayground.com/shadowdom');
@@ -300,3 +301,57 @@ test.skip('shadow dom', async ({ page, context }) => {
 
   await expect(page.locator('#editField')).toHaveValue(clipboardContent);
 });
+
+// FIXME: enter dogs in prompt
+test('alerts', async ({ page }) => {
+  await page.goto('http://uitestingplayground.com/alerts');
+  page.once('dialog', dialog => {
+    console.log(`Dialog message: ${dialog.message()}`);
+    dialog.accept().catch(() => {});
+  });
+  await page.getByRole('button', { name: 'Alert' }).click();
+  page.once('dialog', dialog => {
+    console.log(`Dialog message: ${dialog.message()}`);
+    dialog.accept().catch(() => {});
+  });
+  await page.getByRole('button', { name: 'Confirm' }).click();
+  page.once('dialog', dialog => {
+    console.log(`Dialog message: ${dialog.message()}`);
+    dialog.accept('dogs').catch(() => {});
+  });
+  await page.getByRole('button', { name: 'Prompt' }).click();
+  page.once('dialog', dialog => {
+    console.log(`Dialog message: ${dialog.message()}`);
+    dialog.accept().catch(() => {});
+  });
+});
+
+// TODO: add drag and drop test?
+test('file upload', async ({ page }) => {
+  await page.goto('http://uitestingplayground.com/upload');
+  const frame = await page.locator('iframe').contentFrame();
+  if (!frame) throw new Error('upload iframe not found');
+  const fileInput = frame.locator('input[type="file"]');
+  await fileInput.setInputFiles(path.join(process.cwd(), 'tests', 'test.txt'));
+  await expect(frame.getByText('test.txt')).toBeVisible();
+});
+
+test('animation', async ({ page }) => {
+  await page.goto('http://uitestingplayground.com/animation');
+  await page.getByRole('button', { name: 'Start Animation' }).click();
+  await page.getByRole('button', { name: 'Moving Target' }).click(); // playwright automatically wait for the element to be stable before clicking
+  await expect(page.locator('#opstatus')).toContainText('Moving Target clicked. It\'s class name is \'btn btn-primary\'');
+});
+
+test('disabled input', async ({ page }) => {
+  await page.goto('http://uitestingplayground.com/disabledinput');
+  await page.getByRole('button', { name: 'Enable Edit Field with 5' }).click();
+  await page.getByRole('textbox', { name: 'Edit Field' }).click();
+  await page.getByRole('textbox', { name: 'Edit Field' }).fill('now changed');
+  await page.getByRole('textbox', { name: 'Edit Field' }).press('Enter');
+  await expect(page.locator('#opstatus')).toContainText('Value changed to: now changed');
+});
+
+test.fixme('auto wait', async ({ page }) => {
+  // TODO: add each test for element type to verify Playwright auto-wait behavior
+);
