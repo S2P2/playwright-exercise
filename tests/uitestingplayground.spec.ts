@@ -300,3 +300,27 @@ test.skip('shadow dom', async ({ page, context }) => {
 
   await expect(page.locator('#editField')).toHaveValue(clipboardContent);
 });
+
+// FIXME: enter dogs in prompt
+test('alerts', async ({ page }) => {
+  await page.goto('http://uitestingplayground.com/alerts');
+  page.once('dialog', dialog => {
+    console.log(`Dialog message: ${dialog.message()}`);
+    dialog.accept().catch(() => {});
+  });
+  await page.getByRole('button', { name: 'Alert' }).click();
+  page.once('dialog', dialog => {
+    console.log(`Dialog message: ${dialog.message()}`);
+    dialog.accept().catch(() => {});
+  });
+  await page.getByRole('button', { name: 'Confirm' }).click();
+  page.once('dialog', dialog => {
+    console.log(`Dialog message: ${dialog.message()}`);
+    dialog.accept('dogs').catch(() => {});
+  });
+  await page.getByRole('button', { name: 'Prompt' }).click();
+  page.once('dialog', dialog => {
+    console.log(`Dialog message: ${dialog.message()}`);
+    dialog.accept().catch(() => {});
+  });
+});
